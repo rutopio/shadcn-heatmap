@@ -20,26 +20,23 @@ import type {
 import { createContext, Fragment, use, useMemo } from "react";
 import { cn } from "@/lib/utils";
 
-export type Activity = {
+export type CalendarActivity = {
   date: string;
   value: number;
 };
 
-type ActivityWithLevel = Activity & {
+export type CalendarActivityWithLevel = CalendarActivity & {
   level: number;
 };
 
-export type CalendarActivity = Activity;
-export type CalendarActivityWithLevel = ActivityWithLevel;
-
-type Week = Array<ActivityWithLevel | undefined>;
+type Week = Array<CalendarActivityWithLevel | undefined>;
 
 type YearRow = {
   year: number;
   weeks: Week[];
 };
 
-export type Labels = {
+export type CalendarHeatmapLabels = {
   months?: string[];
   weekdays?: string[];
   stat?: string; // Stat text template. Placeholders: {{value}}, {{year}}
@@ -48,8 +45,6 @@ export type Labels = {
   legendLabel?: string; // aria-label for the legend fieldset
   legendLevelLabel?: string; // aria-label template for legend swatches. Placeholder: {{level}}
 };
-
-export type CalendarHeatmapLabels = Labels;
 
 export type ColorConfig = {
   empty?: string;
@@ -124,7 +119,7 @@ const generateWeekdayLabels = (locale?: Locale): string[] => {
 };
 
 type CalendarHeatmapContextType = {
-  data: ActivityWithLevel[];
+  data: CalendarActivityWithLevel[];
   weeks: Week[];
   yearRows: YearRow[];
   blockMargin: number;
@@ -133,7 +128,7 @@ type CalendarHeatmapContextType = {
   blockAspectRatio: number;
   blockWidth: number;
   fontSize: number;
-  labels: Labels;
+  labels: CalendarHeatmapLabels;
   labelHeight: number;
   levels: number;
   isNormalized: boolean;
@@ -148,8 +143,8 @@ type CalendarHeatmapContextType = {
   colors?: ColorConfig;
 };
 
-const normalizeData = (data: Activity[]): Activity[] => {
-  const cells = new Map<string, Activity>();
+const normalizeData = (data: CalendarActivity[]): CalendarActivity[] => {
+  const cells = new Map<string, CalendarActivity>();
   for (const activity of data) {
     if (!Number.isFinite(activity.value)) {
       throw new RangeError("Heatmap values must be finite numbers.");
@@ -186,7 +181,9 @@ const useCalendarHeatmap = () => {
   return context;
 };
 
-const fillHoles = (activities: ActivityWithLevel[]): ActivityWithLevel[] => {
+const fillHoles = (
+  activities: CalendarActivityWithLevel[],
+): CalendarActivityWithLevel[] => {
   if (activities.length === 0) {
     return [];
   }
@@ -195,11 +192,11 @@ const fillHoles = (activities: ActivityWithLevel[]): ActivityWithLevel[] => {
     a.date.localeCompare(b.date),
   );
 
-  const calendar = new Map<string, ActivityWithLevel>(
+  const calendar = new Map<string, CalendarActivityWithLevel>(
     activities.map((a) => [a.date, a]),
   );
 
-  const firstActivity = sortedActivities[0] as ActivityWithLevel;
+  const firstActivity = sortedActivities[0] as CalendarActivityWithLevel;
   const lastActivity = sortedActivities.at(-1);
 
   if (!lastActivity) {
@@ -213,7 +210,7 @@ const fillHoles = (activities: ActivityWithLevel[]): ActivityWithLevel[] => {
     const date = formatISO(day, { representation: "date" });
 
     if (calendar.has(date)) {
-      return calendar.get(date) as ActivityWithLevel;
+      return calendar.get(date) as CalendarActivityWithLevel;
     }
 
     return {
@@ -225,7 +222,7 @@ const fillHoles = (activities: ActivityWithLevel[]): ActivityWithLevel[] => {
 };
 
 const toWeeks = (
-  activities: ActivityWithLevel[],
+  activities: CalendarActivityWithLevel[],
   weekStart: WeekDay,
 ): Week[] => {
   const first = activities[0];
@@ -241,9 +238,9 @@ const toWeeks = (
 };
 
 const groupYears = (
-  activities: ActivityWithLevel[],
-): Map<number, ActivityWithLevel[]> => {
-  const years = new Map<number, ActivityWithLevel[]>();
+  activities: CalendarActivityWithLevel[],
+): Map<number, CalendarActivityWithLevel[]> => {
+  const years = new Map<number, CalendarActivityWithLevel[]>();
   for (const activity of fillHoles(activities)) {
     const year = getYear(parseISO(activity.date));
     const entries = years.get(year) ?? [];
@@ -254,12 +251,12 @@ const groupYears = (
 };
 
 const groupByYearAndMonth = (
-  activities: ActivityWithLevel[],
+  activities: CalendarActivityWithLevel[],
   weekStart: WeekDay,
   hasEmptyColumn: boolean,
 ): YearRow[] =>
   [...groupYears(activities)].map(([year, entries]) => {
-    const months = new Map<number, ActivityWithLevel[]>();
+    const months = new Map<number, CalendarActivityWithLevel[]>();
     for (const activity of entries) {
       const month = getMonth(parseISO(activity.date));
       const days = months.get(month) ?? [];
@@ -276,7 +273,7 @@ const groupByYearAndMonth = (
   });
 
 const groupContinuous = (
-  activities: ActivityWithLevel[],
+  activities: CalendarActivityWithLevel[],
   weekStart: WeekDay,
 ): YearRow[] =>
   [...groupYears(activities)].map(([year, entries]) => ({
@@ -331,7 +328,7 @@ const getMonthLabels = (
 };
 
 export type CalendarHeatmapProps = HTMLAttributes<HTMLDivElement> & {
-  data: Activity[];
+  data: CalendarActivity[];
   weekStart?: WeekDay;
   continuousMonths?: boolean;
   hasEmptyColumn?: boolean;
@@ -343,7 +340,7 @@ export type CalendarHeatmapProps = HTMLAttributes<HTMLDivElement> & {
   isNormalized?: boolean;
   colors?: ColorConfig;
   locale?: Locale;
-  labels?: Labels;
+  labels?: CalendarHeatmapLabels;
   fontSize?: number;
   emptyState?: ReactNode;
   totalCount?: number;
@@ -402,7 +399,7 @@ export const CalendarHeatmap = ({
     );
   }
 
-  const dataWithLevels = useMemo((): ActivityWithLevel[] => {
+  const dataWithLevels = useMemo((): CalendarActivityWithLevel[] => {
     if (data.length === 0) return [];
 
     const maxCount = data.reduce((max, d) => Math.max(max, d.value), -Infinity);
@@ -437,7 +434,7 @@ export const CalendarHeatmap = ({
       weekdays: generateWeekdayLabels(locale),
       cellLabel: "{{date}}: contributions {{value}}",
       heatmapLabel: "Contribution heatmap for {{year}}",
-      legendLabel: "Activity intensity legend",
+      legendLabel: "CalendarActivity intensity legend",
       legendLevelLabel: "Level {{level}}",
       ...labelsProp,
     }),
@@ -538,12 +535,12 @@ export const CalendarHeatmap = ({
 };
 
 export type CalendarHeatmapBlockProps = ComponentPropsWithRef<"rect"> & {
-  activity: ActivityWithLevel;
+  activity: CalendarActivityWithLevel;
   dayIndex: number;
   weekIndex: number;
   highlighted?: boolean;
-  onCellClick?: (activity: ActivityWithLevel) => void;
-  onCellHover?: (activity: ActivityWithLevel | null) => void;
+  onCellClick?: (activity: CalendarActivityWithLevel) => void;
+  onCellHover?: (activity: CalendarActivityWithLevel | null) => void;
 };
 
 export const CalendarHeatmapBlock = ({
@@ -646,7 +643,7 @@ export type CalendarHeatmapBodyProps = Omit<
   labelClassName?: string;
   yearClassName?: string;
   children: (props: {
-    activity: ActivityWithLevel;
+    activity: CalendarActivityWithLevel;
     dayIndex: number;
     weekIndex: number;
   }) => ReactNode;
@@ -840,11 +837,11 @@ export type CalendarHeatmapStatProps = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children"
 > & {
-  compute?: (data: ActivityWithLevel[]) => number | string;
+  compute?: (data: CalendarActivityWithLevel[]) => number | string;
   label?: string; // Template overriding labels.stat. Placeholders: {{value}}, {{year}}
   children?: (result: {
     value: number | string;
-    data: ActivityWithLevel[];
+    data: CalendarActivityWithLevel[];
     year: number;
   }) => ReactNode;
 };
@@ -922,7 +919,7 @@ export const CalendarHeatmapLegend = ({
   return (
     <fieldset
       data-slot="calendar-heatmap-legend"
-      aria-label={labels.legendLabel ?? "Activity intensity legend"}
+      aria-label={labels.legendLabel ?? "CalendarActivity intensity legend"}
       className={cn(
         "text-muted-foreground ml-auto flex items-center gap-1",
         className,

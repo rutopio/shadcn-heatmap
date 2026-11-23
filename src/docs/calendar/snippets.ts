@@ -1,7 +1,7 @@
 export const calendarSampleData = `
-// type Activity = { date: string; value: number }
+// type CalendarActivity = { date: string; value: number }
 
-const data: Activity[] = [
+const data: CalendarActivity[] = [
   { date: "2025-01-01", value: 3 },
   { date: "2025-01-02", value: 7 },
   { date: "2025-01-03", value: 0 },

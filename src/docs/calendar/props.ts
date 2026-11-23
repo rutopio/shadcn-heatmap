@@ -3,8 +3,7 @@ import type { ComponentPropsSection } from "../types";
 export const calendarProps: ComponentPropsSection[] = [
   {
     componentName: "CalendarHeatmap",
-    description:
-      "Root provider for calendar activity and layout. CalendarActivity and CalendarHeatmapLabels are descriptive aliases for the existing Activity and Labels types.",
+    description: "Root provider for calendar activity and layout.",
     props: [
       {
         name: "children",

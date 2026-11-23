@@ -85,10 +85,7 @@ for (const [slug, sections] of [
     const labelsType = source.statements.find(
       (node): node is ts.TypeAliasDeclaration =>
         ts.isTypeAliasDeclaration(node) &&
-        node.name.text ===
-          (slug === "calendar"
-            ? "Labels"
-            : `${sections[0].componentName}Labels`),
+        node.name.text === `${sections[0].componentName}Labels`,
     );
     assert.ok(labelsType && ts.isTypeLiteralNode(labelsType.type));
     const description = sections[0].props.find(

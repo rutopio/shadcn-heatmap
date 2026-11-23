@@ -1,7 +1,7 @@
 "use client";
 
 import { format, parseISO } from "date-fns";
-import type { Activity } from "@/components/heatmap/calendar-heatmap";
+import type { CalendarActivity } from "@/components/heatmap/calendar-heatmap";
 import {
   CalendarHeatmap,
   CalendarHeatmapBlock,
@@ -17,14 +17,18 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-const sampleData: Activity[] = [
+const sampleData: CalendarActivity[] = [
   { date: "2025-01-01", value: 3 },
   { date: "2025-01-02", value: 7 },
   { date: "2025-01-03", value: 0 },
   // ... one entry per day
 ];
 
-export function CalendarExample({ data = sampleData }: { data?: Activity[] }) {
+export function CalendarExample({
+  data = sampleData,
+}: {
+  data?: CalendarActivity[];
+}) {
   return (
     <TooltipProvider delay={0}>
       <CalendarHeatmap data={data}>
