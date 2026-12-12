@@ -89,9 +89,14 @@ test("route HTML contains social metadata before JavaScript runs", async ({
   request,
 }) => {
   for (const route of ["calendar", "date", "weekday", "status"]) {
-    const response = await request.get(`/${route}/index.html`);
-    expect(await response.text()).toContain(
-      `https://heatmap.chingru.com/og-${route}.png`,
+    const response = await request.get(`/${route}`, { maxRedirects: 0 });
+    expect(response.status()).toBe(200);
+    const html = await response.text();
+    expect(html).toContain(
+      `<link rel="canonical" href="https://heatmap.chingru.com/${route}">`,
+    );
+    expect(html).toContain(
+      `<meta property="og:image" content="https://heatmap.chingru.com/og-${route}.png">`,
     );
   }
 });
