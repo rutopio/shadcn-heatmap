@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { PAGE_META, pageHead, SITE_NAME } from "../src/lib/seo";
 
@@ -29,13 +29,17 @@ for (const page of Object.values(PAGE_META)) {
       (link) => `<link rel="${link.rel}" href="${escapeHtml(link.href)}">`,
     ),
   );
-  const directory = path.join(dist, page.path);
-  await mkdir(directory, { recursive: true });
+  const file = page.path === "/" ? "index.html" : `${page.path.slice(1)}.html`;
   await writeFile(
-    path.join(directory, "index.html"),
+    path.join(dist, file),
     template.replace("</head>", `${tags.join("\n")}\n</head>`),
   );
 }
+// A top-level error document gives unknown routes a real Pages 404.
+await writeFile(
+  path.join(dist, "404.html"),
+  template.replace("</head>", '<meta name="robots" content="noindex"></head>'),
+);
 console.log(
   `Built static metadata for ${Object.keys(PAGE_META).length} routes.`,
 );
